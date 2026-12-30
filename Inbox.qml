@@ -7,27 +7,27 @@ import qs
 // Inbox — THE inbox model of the ewe.mail plugin, read by the bar envelope,
 // the Inbox page and the `mail` IPC target.
 //
-// One source since 2.0: **ewe Mail** (`ewe-mail-app --inbox`), the mail app
+// One source since 2.0: **Mail** (`ewe-mail-app --inbox`), the mail app
 // ewe installs with the desktop. It looks at every account — Gmail through
-// your own Google client, any other mailbox from ewe Sync → Mail — with the
+// your own Google client, any other mailbox from Sync → Mail — with the
 // one engine and the one cache its window uses, and answers in one JSON
 // line. The plugin no longer polls Gmail or IMAP itself: one Gmail poller,
 // no token or password anywhere near the shell.
 //
 // New-mail notifications fire once per message, the first look after an
 // upgrade marks everything already there as seen (never a storm), and a
-// click on one opens the message in ewe Mail. Rule 2: the state file holds
+// click on one opens the message in Mail. Rule 2: the state file holds
 // ids, flags, counts and the latest rows — nothing secret exists here.
 QtObject {
     id: ml
 
-    // ── what ewe Mail said ──
+    // ── what Mail said ──
     property bool probed: false          // the first answer is in
     property bool hasApp: true           // ewe-mail-app ran (false: not installed)
     property var accounts: []            // [{id, kind, email, name, state, message, can_send, unread, host?, user?}]
     property var list: []                // [{account, folder, id, thread, from, subject, snippet, date, unread}]
     property int unread: 0
-    property string state: ""            // "" | "offline" | "auth" | "app" (ewe Mail missing or failing)
+    property string state: ""            // "" | "offline" | "auth" | "app" (Mail missing or failing)
     property string error: ""
     property double lastFetch: 0
 
@@ -41,13 +41,13 @@ QtObject {
     readonly property string source: imapConfigured ? "imap" : (_gmail.length > 0 ? "gmail" : "")
     readonly property bool available: accounts.length > 0
     readonly property string title: accounts.length === 1 ? String(accounts[0].email) : (available ? "Inbox" : "Mail")
-    // Gmail that can only read: ewe Sync's Google page asks Google again
+    // Gmail that can only read: Sync's Google page asks Google again
     readonly property bool needsReconnect: _gmail.some(function (a) { return a.state === "scope" })
 
-    readonly property string inboxLabel: "Open ewe Mail"
+    readonly property string inboxLabel: "Open Mail"
     readonly property string hint: ml.hasApp
-        ? "Add a mail account or connect Google in ewe Sync to see mail here."
-        : "ewe Mail isn’t installed — the Inbox reads your mail through it. Install it with Komble."
+        ? "Add a mail account or connect Google in Sync to see mail here."
+        : "Mail isn’t installed — the Inbox reads your mail through it. Install it with Komble."
 
     // Komble → Plugins → Mail → Options, also flipped by the bell on the
     // Inbox page and `mail setNotify` — those write the setting through
@@ -76,7 +76,7 @@ QtObject {
         })
     }
 
-    // ══ opening things in ewe Mail ═══════════════════════════════════════════
+    // ══ opening things in Mail ═══════════════════════════════════════════
     function openRow(r) {
         if (!r || !r.account || !r.id) { ml.openInbox(); return }
         Quickshell.execDetached(["ewe-mail-app", "--open", String(r.account), String(r.folder || "INBOX"), String(r.id)])
@@ -89,7 +89,7 @@ QtObject {
     function openInbox() {
         if (!Shell.launch("io.github.prj786.ewe-mail")) Quickshell.execDetached(["ewe-mail-app"])
     }
-    // a Gmail re-consent happens in the account app (ewe Sync owns Google
+    // a Gmail re-consent happens in the account app (Sync owns Google
     // sign-in since RFC-005/006): straight to its Google page
     function reconnect() { Quickshell.execDetached(["ewe-sync", "--pane", "google"]) }
 
@@ -105,7 +105,7 @@ QtObject {
     }
     property Process _inboxProc: Process {
         running: true
-        // through sh, so a missing ewe Mail is an answer too, not silence
+        // through sh, so a missing Mail is an answer too, not silence
         command: ["sh", "-c", "command -v ewe-mail-app >/dev/null 2>&1 || { echo NOAPP; exit 0; }; exec ewe-mail-app --inbox --limit 10"]
         stdout: StdioCollector {
             onStreamFinished: ml._took(this.text)
@@ -119,12 +119,12 @@ QtObject {
         if (!j) {
             ml.hasApp = text.trim() !== "NOAPP"
             ml.state = "app"
-            ml.error = ml.hasApp ? "ewe Mail did not answer." : ""
+            ml.error = ml.hasApp ? "Mail did not answer." : ""
             if (!ml.hasApp) { ml.accounts = []; ml.list = []; ml.unread = 0 }
             return
         }
         ml.hasApp = true
-        if (!j.ok) { ml.state = "app"; ml.error = String(j.message || j.error || "ewe Mail could not look at the mail."); return }
+        if (!j.ok) { ml.state = "app"; ml.error = String(j.message || j.error || "Mail could not look at the mail."); return }
         ml.accounts = j.accounts || []
         ml.unread = Number(j.unread || 0)
         ml.list = j.list || []
@@ -133,7 +133,7 @@ QtObject {
         var bad = ml.accounts.filter(function (a) { return a.state === "auth" || a.state === "keyring" || a.state === "error" })
         var off = ml.accounts.length > 0 && ml.accounts.every(function (a) { return a.state === "offline" })
         ml.state = off ? "offline" : (bad.length ? "auth" : "")
-        ml.error = bad.length ? String(bad[0].message || (bad[0].email + " can’t sign in — open ewe Sync’s Mail page.")) : ""
+        ml.error = bad.length ? String(bad[0].message || (bad[0].email + " can’t sign in — open Sync’s Mail page.")) : ""
         ml._notifyNew(ml.list)
         ml._saveState()
     }
@@ -159,10 +159,10 @@ QtObject {
         if (!ml.notify || fresh.length === 0) return
         for (var f = 0; f < Math.min(fresh.length, ml.notifyBurst); f++) ml._toast(fresh[f])
         if (fresh.length > ml.notifyBurst)
-            Quickshell.execDetached(["notify-send", "-a", "ewe Mail", "-i", "io.github.prj786.ewe-mail",
+            Quickshell.execDetached(["notify-send", "-a", "Mail", "-i", "io.github.prj786.ewe-mail",
                 "New mail", (fresh.length - ml.notifyBurst) + " more new messages in your inbox."])
     }
-    // one message: a click opens it in ewe Mail (notify-send waits for the
+    // one message: a click opens it in Mail (notify-send waits for the
     // click; an hour later it lets go). The text goes as arguments, never
     // into the script, and the body is escaped for the shell's markup-reading
     // notification server.
@@ -170,7 +170,7 @@ QtObject {
         var body = String(row.subject || "") + (row.snippet ? "\n" + row.snippet : "")
         var esc = body.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
         Quickshell.execDetached(["sh", "-c",
-            'a=$(timeout 3600 notify-send -a "ewe Mail" -i io.github.prj786.ewe-mail -A default=Open -- "$1" "$2" 2>/dev/null); '
+            'a=$(timeout 3600 notify-send -a "Mail" -i io.github.prj786.ewe-mail -A default=Open -- "$1" "$2" 2>/dev/null); '
             + '[ "$a" = default ] && exec ewe-mail-app --open "$3" "$4" "$5"',
             "ewe-mail-notify", String(row.from || "New mail"), esc,
             String(row.account), String(row.folder || "INBOX"), String(row.id)])
@@ -233,7 +233,7 @@ QtObject {
         running: true; repeat: true
         onTriggered: ml.fetch()
     }
-    // an account added or removed in ewe Sync, a Google sign-in or sign-out
+    // an account added or removed in Sync, a Google sign-in or sign-out
     property FileView _confWatch: FileView {
         path: Quickshell.env("HOME") + "/.config/ewe/ewe.conf"
         watchChanges: true

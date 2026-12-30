@@ -53,7 +53,7 @@ print("STATUS-OK")
 PY
 check "status JSON has the shell's 13 fields in the shell's order" "grep -q STATUS-OK '$SB/status.chk'" || cat "$SB/status.chk"
 
-# 4. Rule 2 + one source: ewe Mail answers, the plugin holds no secret ────────
+# 4. Rule 2 + one source: Mail answers, the plugin holds no secret ────────
 python3 - <<'PY' > "$SB/secret.chk" 2>&1 || true
 import re
 s = open("Inbox.qml").read()
@@ -62,7 +62,7 @@ assert len(writes) == 1, writes
 for path, fields in writes:
     assert not re.search(r'token|password|secret', fields, re.I), (path, fields)
 code = "\n".join(l for l in s.splitlines() if not l.strip().startswith("//"))
-# 2.0: the one source is ewe Mail — no Gmail API, no broker, no IMAP CLI here
+# 2.0: the one source is Mail — no Gmail API, no broker, no IMAP CLI here
 assert "ewe-mail-app --inbox" in code
 for gone in ("ewe-auth", "gmail.googleapis.com", "access_token", '"unseen"', "XMLHttpRequest"):
     assert gone not in code, gone
@@ -70,7 +70,7 @@ print("SECRET-OK")
 PY
 check "one source (ewe-mail-app --inbox); no token, broker or Gmail API in the plugin" "grep -q SECRET-OK '$SB/secret.chk'" || cat "$SB/secret.chk"
 check "the pre-plugin state path kept (mail-state.json)" "grep -q 'quickshell/mail-state.json' Inbox.qml"
-check "rows and notifications open ewe Mail at the message" "grep -q '\"ewe-mail-app\", \"--open\"' Inbox.qml && grep -q 'exec ewe-mail-app --open' Inbox.qml"
+check "rows and notifications open Mail at the message" "grep -q '\"ewe-mail-app\", \"--open\"' Inbox.qml && grep -q 'exec ewe-mail-app --open' Inbox.qml"
 
 # 5. Rule 8 — Theme tokens only ───────────────────────────────────────────────
 check "no raw hex colours in QML" "! grep -nE '#[0-9a-fA-F]{3,8}\\b' *.qml"
