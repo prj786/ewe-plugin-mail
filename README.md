@@ -13,17 +13,17 @@ for mail that was already there).
     ewe-plugin install ewe.mail
     qs ipc call quicksettings tab mail       # the page (the key the shell always used)
 
-Since 2.0 the one source is **ewe Mail** (`ewe-mail`, preinstalled with ewe):
+Since 2.0 the one source is **Mail** (`ewe-mail`, preinstalled with ewe):
 the plugin runs `ewe-mail-app --inbox` and shows what it answers — every
 account, Gmail and any other mailbox, in one inbox. A click on a row or on a
-new-mail notification opens that message in ewe Mail; the page's button is
-**Open ewe Mail**. The plugin no longer polls Gmail or IMAP itself: one
-engine and one cache (ewe Mail's), one Gmail poller, and no token or
+new-mail notification opens that message in Mail; the page's button is
+**Open Mail**. The plugin no longer polls Gmail or IMAP itself: one
+engine and one cache (Mail's), one Gmail poller, and no token or
 password anywhere near the shell.
 
-Accounts are added in ewe Sync: **Google** for Gmail (your own Google client
+Accounts are added in Sync: **Google** for Gmail (your own Google client
 file; ewe ships none) and **Mail** for any other mailbox. "Reconnect Google"
-opens ewe Sync's Google page when Gmail can only read.
+opens Sync's Google page when Gmail can only read.
 
 Looks every 2 minutes (5 on battery), when Quick settings opens with a
 stale inbox, when ewe.conf or the Google sign-in changes, and after a
@@ -35,7 +35,7 @@ suspend (`Shell.resumed`).
 Plugins → Mail → Options, the bell on the Inbox page, `qs ipc call mail
 setNotify false` or `ewe-plugin set ewe.mail notify false` all change the
 same setting (ewe.conf `[plugins.settings]."ewe.mail"`). 1.0 kept it in
-`mail-state.json`; an "off" there is carried over once. ewe Settings →
+`mail-state.json`; an "off" there is carried over once. Settings →
 User no longer has a Mail section.
 
 ## IPC
@@ -65,4 +65,4 @@ was a plugin. 2.0's first look marks what is already there as seen, so an
 upgrade notifies nothing.
 
 `./test.sh` — the manifest's compat contract, both IPC targets with the four
-verbs, the `status` field set, ewe Mail as the one source, no secrets, Rule 8.
+verbs, the `status` field set, Mail as the one source, no secrets, Rule 8.
